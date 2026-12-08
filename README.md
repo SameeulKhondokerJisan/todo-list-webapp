@@ -2,7 +2,7 @@
 
 A lightweight to-do app in plain HTML, CSS and JavaScript. Tasks are saved in the browser, so they are still there after a page reload.
 
-**Live demo:** [sameeulkhondokerjisan.github.io/todo-list-webapp](https://sameeulkhondokerjisan.github.io/todo-list-webapp/)
+Live demo: [sameeulkhondokerjisan.github.io/todo-list-webapp](https://sameeulkhondokerjisan.github.io/todo-list-webapp/)
 
 ## Features
 
