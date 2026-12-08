@@ -18,6 +18,6 @@ A lightweight to-do app in plain HTML, CSS and JavaScript. Tasks are saved in th
 - HTML (`index.html`), CSS (`style.css`) and JavaScript (`script.js`)
 - Browser LocalStorage
 
-## Run Locally
+## Run locally
 
 Open `index.html` in any browser. No build step or server is needed.
