@@ -8,7 +8,8 @@ function loadTodos() {
     // A damaged or edited value in localStorage should not stop the app from starting
     try {
         const parsed = JSON.parse(localStorage.getItem('todos') || '[]');
-        return Array.isArray(parsed) ? parsed : [];
+        // Keep only entries that look like todos, so one bad item cannot break rendering
+        return Array.isArray(parsed) ? parsed.filter(t => t && typeof t.text === 'string') : [];
     } catch (e) {
         return [];
     }
@@ -28,7 +29,6 @@ function createTodoNode(todo, index) {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = !!todo.completed;
-    checkbox.setAttribute('aria-label', 'Mark as done');
     checkbox.addEventListener("change", () => {
         todo.completed = checkbox.checked;
 
@@ -51,6 +51,7 @@ function createTodoNode(todo, index) {
         if (newText !== null && newText.trim()) {
             todo.text = newText.trim()
             textSpan.textContent = todo.text;
+            setLabels();
             saveTodos();
         }
     })
@@ -58,6 +59,13 @@ function createTodoNode(todo, index) {
     // Delete Todo Button 
     const delBtn = document.createElement('button');
     delBtn.textContent = "Delete";
+
+    // Screen readers announce which todo each control belongs to
+    function setLabels() {
+        checkbox.setAttribute('aria-label', `Mark "${todo.text}" as done`);
+        delBtn.setAttribute('aria-label', `Delete "${todo.text}"`);
+    }
+    setLabels();
     delBtn.addEventListener('click', () => {
         todos.splice(index, 1);
         render();
