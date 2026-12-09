@@ -4,8 +4,17 @@ const addBtn = document.getElementById('add-btn')
 const list = document.getElementById('todo-list')
 
 // Try to load saved todos from localStorage (if any)
-const saved = localStorage.getItem('todos');
-const todos = saved ? JSON.parse(saved) : [];
+function loadTodos() {
+    // A damaged or edited value in localStorage should not stop the app from starting
+    try {
+        const parsed = JSON.parse(localStorage.getItem('todos') || '[]');
+        // Keep only entries that look like todos, so one bad item cannot break rendering
+        return Array.isArray(parsed) ? parsed.filter(t => t && typeof t.text === 'string') : [];
+    } catch (e) {
+        return [];
+    }
+}
+const todos = loadTodos();
 
 function saveTodos() {
     // Save current todos array to localStorage
@@ -23,7 +32,7 @@ function createTodoNode(todo, index) {
     checkbox.addEventListener("change", () => {
         todo.completed = checkbox.checked;
 
-        // TODO: Visual feedback: strike-through when completed
+        // Strike through completed todos
         textSpan.style.textDecoration = todo.completed ? 'line-through' : "";
         saveTodos();
     })
@@ -38,9 +47,11 @@ function createTodoNode(todo, index) {
     // Add double-click event listener to edit todo
     textSpan.addEventListener("dblclick", () => {
         const newText = prompt("Edit todo", todo.text);
-        if (newText !== null) {
+        // Cancel or an empty edit keeps the old text
+        if (newText !== null && newText.trim()) {
             todo.text = newText.trim()
             textSpan.textContent = todo.text;
+            setLabels();
             saveTodos();
         }
     })
@@ -48,6 +59,13 @@ function createTodoNode(todo, index) {
     // Delete Todo Button 
     const delBtn = document.createElement('button');
     delBtn.textContent = "Delete";
+
+    // Screen readers announce which todo each control belongs to
+    function setLabels() {
+        checkbox.setAttribute('aria-label', `Mark "${todo.text}" as done`);
+        delBtn.setAttribute('aria-label', `Delete "${todo.text}"`);
+    }
+    setLabels();
     delBtn.addEventListener('click', () => {
         todos.splice(index, 1);
         render();
@@ -87,7 +105,7 @@ function addTodo() {
 
 addBtn.addEventListener("click", addTodo);
 input.addEventListener('keydown', (e) => {
-    if (e.key == 'Enter') {
+    if (e.key === 'Enter') {
         addTodo();
     }
 })
